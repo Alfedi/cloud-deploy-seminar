@@ -1,0 +1,52 @@
+# All secrets come from the .env file next to this one (see .env.example).
+
+services:
+  db:
+    image: docker.io/postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB:-mtg_favorites_prod}
+    ports:
+      # Reachable from this machine only, for `mix phx.server` and `mix test`.
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      # $$ passes a literal $ so the container's shell expands the variable.
+      # -h forces TCP, which is not open during first-time initialisation.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  app:
+    image: mtg_favorites:latest
+    build:
+      context: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB:-mtg_favorites_prod}
+      # Address of the database inside the Compose network.
+      POSTGRES_HOST: db
+      POSTGRES_PORT: "5432"
+      SECRET_KEY_BASE: ${SECRET_KEY_BASE}
+      # PHX_HOST must match the host name in the browser's address bar.
+      PHX_HOST: ${PHX_HOST:-localhost}
+      PHX_SCHEME: http
+      PHX_URL_PORT: ${APP_PORT:-4000}
+      PORT: "4000"
+    ports:
+      # The app has no login, so it is published on this machine only.
+      - "127.0.0.1:${APP_PORT:-4000}:4000"
+    # Run pending migrations, then start the server.
+    command: ["/bin/sh", "-c", "/app/bin/migrate && exec /app/bin/server"]
+
+volumes:
+  pgdata:
