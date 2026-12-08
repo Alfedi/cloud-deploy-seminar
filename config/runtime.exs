@@ -30,9 +30,18 @@ if config_env() == :prod do
 
   maybe_ipv6 = if System.get_env("ECTO_IPV6") in ~w(true 1), do: [:inet6], else: []
 
+  # Azure Database for PostgreSQL only accepts TLS connections. POSTGRES_SSL=true
+  # encrypts the connection but does not check the server's certificate, which
+  # is acceptable for a database reachable only inside a private network.
+  maybe_ssl =
+    if System.get_env("POSTGRES_SSL") in ~w(true 1),
+      do: [ssl: [verify: :verify_none]],
+      else: []
+
   config :mtg_favorites,
          MtgFavorites.Repo,
          database_config ++
+           maybe_ssl ++
            [
              pool_size: String.to_integer(System.get_env("POOL_SIZE", "10")),
              socket_options: maybe_ipv6

@@ -13,6 +13,14 @@ mtg_favorites-*.tar
 .env.*
 !.env.example
 
+# Terraform: state files contain the generated secrets. Commit .terraform.lock.hcl.
+.terraform/
+*.tfstate
+*.tfstate.*
+crash.log
+terraform.tfvars
+*.auto.tfvars
+
 # Generated assets
 /priv/static/assets/
 /priv/static/cache_manifest.json

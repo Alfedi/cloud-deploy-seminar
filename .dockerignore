@@ -7,6 +7,9 @@
 !.git/HEAD
 !.git/refs
 
+# Terraform files and state (which holds secrets) are not part of the app image
+/terraform/
+
 # Development and test artifacts
 /cover/
 /doc/

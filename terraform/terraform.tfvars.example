@@ -1,0 +1,18 @@
+# Copy to terraform.tfvars (ignored by Git) and fill in.
+#   cp terraform.tfvars.example terraform.tfvars
+
+# az account show --query id -o tsv
+subscription_id = "00000000-0000-0000-0000-000000000000"
+
+# Who may open the app. The app has no login, so keep this list short.
+# Find your address with: curl -s https://api.ipify.org
+allowed_ip_cidrs = ["203.0.113.5/32"]
+
+# Optional
+# location    = "westeurope"
+# name_prefix = "mtgfav"
+
+# Passwords are generated when these are not set. To choose your own, export
+# them instead of writing them here:
+#   export TF_VAR_postgres_password='...'
+#   export TF_VAR_secret_key_base="$(openssl rand -hex 64)"
